@@ -2,6 +2,8 @@
 
 Find ship-and-debit requests that have no corresponding response in the files you have. Run the check locally with Node.js 20+ before asking a supplier to resend an EDI batch. No dependencies, network requests or accounts.
 
+**[Check a batch in your browser](https://unform-tools.13angels444.workers.dev/edi-844-849?via=x12)** or follow the steps below for offline use. The browser uses the same parser. File contents stay in the tab. Use the CLI for disconnected environments.
+
 ## Try it
 
 Download this repository to a local folder. Open a terminal there and run
@@ -38,5 +40,7 @@ Run `node test.mjs` to check the parser and CLI. For a structural reference, see
 ## When the response is present
 
 A short approval and an unposted credit require different follow-ups. For an optional next step, the [free Netback worksheet](https://unform-tools.13angels444.workers.dev/ship-and-debit?via=partner&feature=workbook) compares units, book cost, agreed cost, approval and credit locally. No files are transferred from this CLI.
+
+[Download a blank 75-line Excel workbook](https://unform-tools.13angels444.workers.dev/Netback-Claims.xlsx) with a worked example. Copy amounts from your approved reports after checking the data. The tool does not infer a supplier's decision from transaction presence.
 
 Built by UNFORM, the maker of Netback, a separate paid monitoring product. [Impressum](https://unform-tools.13angels444.workers.dev/impressum) · [Privacy](https://unform-tools.13angels444.workers.dev/privacy)
