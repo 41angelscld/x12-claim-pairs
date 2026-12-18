@@ -1,0 +1,68 @@
+name: Verify utility and hosted links
+on:
+  push:
+    branches: [main]
+    paths: ["*.mjs", "demo.edi", ".github/workflows/verify.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "37 8 * * *"
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == '41angelscld/x12-claim-pairs' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the public source at this commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q .
+          git fetch -q --no-tags --depth=1 https://github.com/41angelscld/x12-claim-pairs.git "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node test.mjs
+      - name: Verify the untracked public routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe() {
+            curl --fail --silent --show-error --proto "=https" --max-time 15 --retry 1 -A "UNFORM public link monitor" -H "DNT: 1" "https://unform-tools.13angels444.workers.dev/$1" -o "$RUNNER_TEMP/response"
+          }
+          probe health
+          jq -e '.database == true and .scheduler == "recent"' "$RUNNER_TEMP/response" >/dev/null
+          probe qa/edi-844-849
+          grep -Fq 'data-token=""' "$RUNNER_TEMP/response"
+          grep -Fq 'id="ledger"' "$RUNNER_TEMP/response"
+          probe Netback-Claims.xlsx
+          unzip -tqq "$RUNNER_TEMP/response"
+  release:
+    if: github.event_name == 'push' && github.repository == '41angelscld/x12-claim-pairs' && github.event.before == '9d655cf474464f68bd381e3262e2ac119d29be3a' && github.ref == 'refs/heads/main'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Publish exactly the tested 1.0 source revision once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: 41angelscld/x12-claim-pairs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then exit 0; fi
+          if gh api "repos/$GH_REPO/git/ref/tags/v1.0.0" >/dev/null 2>&1; then echo "Existing tag, skipping release"; exit 0; fi
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Check a supplier export without uploading files. Download the source archive and run these commands with Node.js 20 or newer.
+          
+              node test.mjs
+              node claims.mjs --request REF:2:ZZ --response REF:2:ZZ demo.edi
+          
+          The synthetic batch contains one unmatched request at segment 4. Check your partner mapping before using real documents. A matching response does not confirm approval or payment.
+          
+          [Use the local browser parser](https://unform-tools.13angels444.workers.dev/edi-844-849?via=x12) · [Get the Excel worksheet](https://unform-tools.13angels444.workers.dev/Netback-Claims.xlsx)
+          
+          The source release contains the offline CLI and tests. The worksheet is a separate download. UNFORM also builds Netback, a paid monitoring product.
+          NOTES
+          gh release create v1.0.0 --target 9d655cf474464f68bd381e3262e2ac119d29be3a --title "X12 Claim Pairs 1.0 · Local response matching" --notes-file "$RUNNER_TEMP/notes.md"
