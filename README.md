@@ -49,4 +49,18 @@ A short approval and an unposted credit require different follow-ups. For an opt
 
 [Download a blank 75-line Excel workbook](https://unform-tools.13angels444.workers.dev/Netback-Claims.xlsx) with a worked example. Copy amounts from your approved reports after checking the data. The tool does not infer a supplier's decision from transaction presence.
 
+## For distributor portals and EDI training pages
+
+[Distributor claim tools RSS feed](https://unform-tools.13angels444.workers.dev/updates/netback.xml) · [Preview a rotating link](https://unform-tools.13angels444.workers.dev/place/netback)
+
+Help a claims team choose between a local X12 check and a claim worksheet. Paste this in a page you control that allows HTML frames. The selection updates automatically. The frame loads from UNFORM without scripts, cookies or event tracking. Opening a tool takes the reader to UNFORM in a new tab.
+
+```html
+<iframe title="Distributor claim tools by UNFORM" src="https://unform-tools.13angels444.workers.dev/place/netback"
+  width="100%" height="190" loading="lazy" referrerpolicy="no-referrer"
+  sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+```
+
+For a GitHub README, use a [plain Markdown link](https://unform-tools.13angels444.workers.dev/updates/netback.xml) to the feed instead.
+
 Built by UNFORM, the maker of Netback, a separate paid monitoring product. [Impressum](https://unform-tools.13angels444.workers.dev/impressum) · [Privacy](https://unform-tools.13angels444.workers.dev/privacy)
