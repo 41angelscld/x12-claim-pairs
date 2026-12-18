@@ -4,7 +4,13 @@ Find ship-and-debit requests that have no corresponding response in the files yo
 
 **[Check a batch in your browser](https://unform-tools.13angels444.workers.dev/edi-844-849?via=x12)** or follow the steps below for offline use. The browser uses the same parser. File contents stay in the tab. Use the CLI for disconnected environments.
 
-## Try it
+## No command line needed
+
+[Download the current source ZIP](https://github.com/41angelscld/x12-claim-pairs/archive/refs/heads/main.zip), extract it and open **Netback-Review.html** in a browser. This standalone file runs offline. It can be copied to a disconnected workstation on its own. The page makes no requests. Its optional online links open only when followed.
+
+Try the synthetic example, then choose local files. The internal JSON report contains counts and positions. The separate text checklist contains only the types of follow-up needed and a link to the free worksheet. It excludes claim keys, partner identifiers, amounts and counts. Review it before sharing internally. A colleague can start with the same blank file without receiving your exports.
+
+## Try the CLI
 
 Download this repository to a local folder. Open a terminal there and run
 

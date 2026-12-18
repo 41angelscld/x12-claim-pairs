@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim handoff · Local X12 batch review</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6f2;color:#142f36;margin:0;font:16px/1.52 system-ui,sans-serif}
+main,header,footer{width:min(1110px,92%);margin:auto}header,footer,nav,.result{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #ccd6d5}header b{letter-spacing:.12em}header span{border:1px solid #bad4c5;border-radius:70px;font-weight:650;padding:.35em .9em;background:#e3f7e9;color:#144d39;font-size:.88rem}
+h1{font-size:clamp(2.3rem,6vw,4.3rem);letter-spacing:-.058em;line-height:1;margin:42px 0 16px}h2{font-size:1.47rem;letter-spacing:-.035em;margin:.22em 0 .8em}p{max-width:68ch;color:#475c62}
+.layout,.cols,.counts{display:grid;grid-template-columns:1fr 1fr;gap:18px}.layout{margin:28px 0 20px}.layout>section,.note{border:1px solid #d1dbd8;background:white;border-radius:16px;min-width:0;padding:clamp(16px,3vw,32px)}
+.layout .stats{color:white;background:#14383e}.stats p,.stats small{color:#d0e3e5}
+.eyebrow{font-size:.77rem;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:#356b64}.stats .eyebrow{color:#91efc2}
+label{font-weight:650;display:block;min-width:0;font-size:.91rem}
+input{font:inherit;font-weight:450;padding:12px;width:100%;background:#f6f9f7;color:inherit;border:1px solid #baccc8;display:block;border-radius:7px;margin:.5rem 0 .9rem}
+button{border:1px solid #b2c4bf;background:white;color:#14383e;border-radius:8px;font:inherit;font-weight:660;cursor:pointer;padding:.7em 1.05em}
+button:disabled{opacity:.63;cursor:default}button:hover:not(:disabled){filter:brightness(.94)}
+.primary{background:#106650;color:#fff;border-color:#106650}button:focus-visible,a:focus-visible{outline:3px solid #d5892e;outline-offset:3px}
+details{margin:10px 0 22px}summary{cursor:pointer;font-weight:620}small{display:block;color:#506768}
+.counts{margin:1rem 0}.counts span{border-bottom:1px solid #52757a;font-size:.9rem;padding-bottom:.65em}.counts b{display:block;font-size:1.8rem;line-height:1.35;color:#99edc9;font-variant-numeric:tabular-nums}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.note{margin-bottom:22px}
+a{color:#146253;overflow-wrap:anywhere}footer{border-top:1px solid #ccd6d5;padding:18px 0 36px;font-size:.92rem}
+#warning{color:#922a10;font-weight:600}#status{font-size:.98rem;overflow-wrap:anywhere}
+@media(max-width:760px){.layout{grid-template-columns:100%}nav{justify-content:flex-start}.cols{gap:10px}}
+@media print{header span,.layout,footer,button,details,main>h1,main>p{display:none}.note{border:0}}
+</style></head><body>
+<header><b>UNFORM &nbsp; / &nbsp; NETBACK</b><span>Local file review</span></header>
+<main><h1>Check the claim handoff.</h1><p>Compare 844 requests and 849 responses from one trading partner and one review window. Files stay in memory in this tab. No account, installation or connection needed.</p>
+<div class="layout"><section>
+<div class="eyebrow">01 &nbsp; Source files</div><h2>Set up the match</h2>
+<label>Local X12 files<input id="files" type="file" multiple></label>
+<small>Up to 32 ASCII files, 8 MiB combined. One ISA interchange per file or bare ST sets with * and ~.</small>
+<p>Use your partner's reference mapping. Leave both keys blank for document counts only.</p>
+<div class="cols"><label>844 selector<input type="text" id="request" placeholder="REF:2:ZZ" maxlength="24" autocomplete="off" spellcheck="false"></label><label>849 selector<input type="text" id="response" placeholder="REF:2:ZZ" maxlength="24" autocomplete="off" spellcheck="false"></label></div>
+<details><summary>How do selectors work?</summary><p>For <code>REF*ZZ*EXAMPLE~</code>, the selector <code>REF:2:ZZ</code> reads the second element when the first is ZZ. This is an example only. Choose one unique reference per transaction. Do not type the business reference itself. Control numbers from different files are unsuitable for this match.</p></details>
+<nav><button class="primary" id="check">Review locally</button><button id="example">Try sample</button><button id="clear">Clear</button></nav><div role="alert" id="warning"></div>
+</section><section class="stats"><div id="mode" class="eyebrow">02 &nbsp; Ready</div><h2>Batch results</h2><div id="counts" class="counts"></div>
+<p id="status" role="status">Choose your files or try the built-in synthetic example. It includes one request without a response.</p>
+<button id="private" hidden>Save internal positions</button><p><small>Positions use file order and segment numbers starting at 1. Keep this JSON report internal. Matching does not verify eligibility, approval or payment.</small></p>
+</section></div>
+<section id="note" class="note" hidden><div class="eyebrow">03 &nbsp; Team handoff</div><h2>Review the checklist before sharing</h2><p>Only the action categories appear below. Team members may infer the type of issue. Share only with authorized reviewers.</p><pre id="memo"></pre><button id="save">Save checklist as text</button></section>
+<p>After resolving missing replies, compare each approved amount with the posted credit. A 997 or 999 acknowledgment does not establish the supplier's decision. Check split batches and keys before contacting anyone.</p>
+<footer><b>Optional online resources</b><a href="https://unform-tools.13angels444.workers.dev/Netback-Claims.xlsx">Excel worksheet</a><a href="https://unform-tools.13angels444.workers.dev/ship-and-debit?via=x12">Reconcile credits</a><a href="https://unform-tools.13angels444.workers.dev/edi-844-849?via=x12">Browser edition</a><a href="https://unform-tools.13angels444.workers.dev/privacy">Privacy</a><a href="https://unform-tools.13angels444.workers.dev/impressum">Impressum</a></footer></main>
+<script>
+'use strict'
+// X12 Claim Pairs. No imports, storage or network. All reported positions are 1-based.
+const limit = 8 * 1024 * 1024
+const bad = (code, file=0, segment=0) => {
+  throw Object.assign(new Error(code), {file, segment})
+}
+
+function selector(pattern) {
+  // SEG:element or SEG:element:qualifier-in-first-element
+  const m = /^([A-Z][A-Z0-9]{1,2}):([1-9][0-9]?)(?::([A-Za-z0-9_-]{1,16}))?$/.exec(pattern)
+  if (!m || /^(ISA|IEA|GS|GE|ST|SE|BIN)$/.test(m[1])) bad('Invalid business key selector')
+  return row => row[0] === m[1] && (!m[3] || row[1] === m[3]) ? (row[+m[2]] || '').trim() : null
+}
+
+function separators(input, file) {
+  if (!input.startsWith('ISA')) return ['*','~']
+  const element = input[3], sub = input[104], term = input[105]
+  const delimiters = [element, sub, term]
+  if (+input.slice(84,89) >= 402) delimiters.push(input[82])
+  if (!/^[0-9]{5}$/.test(input.slice(84,89)) ||
+      new Set(delimiters).size !== delimiters.length ||
+      delimiters.some(c => !c || /[a-zA-Z0-9\s]/.test(c)) ||
+      [6,17,20,31,34,50,53,69,76,81,83,89,99,101,103].some(i => input[i] !== element) ||
+      input.slice(0,105).split(element).length !== 17) bad('Unsupported or malformed ISA', file, 1)
+  return [element,term]
+}
+
+function inspect(files, {request, response} = {}) {
+  if (!Array.isArray(files) || !files.length || files.length > 32 ||
+      files.some(x => typeof x !== 'string') ||
+      files.reduce((s,x) => s+x.length,0) > limit) bad('Supply 1 to 32 ASCII files up to 8 MiB total')
+  if (Boolean(request) !== Boolean(response)) bad('Set both business keys')
+  const rules = request ? {844:selector(request),849:selector(response)} : null
+  const refs = new Map(), missingKey = []
+  const counts = {requests:0,responses:0,acknowledgments:0,other:0}
+  let total = 0
+  files.forEach((text, index) => {
+    const file = index+1
+    const input = text.replace(/^\uFEFF/,'').trim()
+    if (!input || /[^\x20-\x7e\r\n]/.test(input)) bad('Empty or non-ASCII input', file)
+    const [element,term] = separators(input,file)
+    const wrapped = input.startsWith('ISA'), grouped = wrapped || input.startsWith('GS'+element)
+    let segment = 0, pos = 0, isa = null, gs = null, tx = null, groups = 0, ended = false
+    const fail = code => bad(code, file, segment)
+    const check = (v,expected) => /^\d+$/.test(v) && +v === expected
+    const controls = new Set()
+    while (pos < input.length) {
+      const stop = input.indexOf(term,pos)
+      segment++
+      if (stop < 0) fail('Missing final segment terminator')
+      if (++total > 120000 || stop-pos > 65536) fail('Input complexity limit')
+      const s = input.slice(pos,stop).replace(/^[\r\n]+/,'')
+      pos = stop+1
+      if (/[\r\n]/.test(s)) fail('Line break inside segment')
+      const row = s.split(element), [id,a,b] = row
+      if (ended || !/^[A-Z][A-Z0-9]{1,2}$/.test(id) || id === 'BIN') fail('Unexpected segment or unsupported block')
+      if (id === 'ISA') {
+        if (!wrapped || segment !== 1 || !/^\d{9}$/.test(row[13])) fail('Invalid ISA control or extra interchange')
+        isa = row[13]
+      } else if (id === 'GS') {
+        if (!grouped || gs || tx || !row[6] || (wrapped && !isa)) fail('Unexpected GS')
+        gs = {control:row[6], transactions:0}
+        controls.clear()
+        groups++
+      } else if (id === 'ST') {
+        if (tx || (grouped && !gs) || !/^\d{3}$/.test(a) || !b) fail('Unexpected or invalid ST')
+        if (controls.has(b)) fail('Repeated ST control within group or bare file')
+        controls.add(b)
+        tx = {kind:a,control:b,start:segment,keys:new Set(),empty:false}
+      } else if (id === 'SE') {
+        if (!tx || !check(a,segment-tx.start+1) || b !== tx.control) fail('SE count or control mismatch')
+        if (gs) gs.transactions++
+        const kind = tx.kind
+        if (kind === '844' || kind === '849') {
+          counts[kind === '844' ? 'requests' : 'responses']++
+          if (rules) {
+            const location = {file,segment:tx.start}
+            if (tx.empty || tx.keys.size !== 1) missingKey.push({...location,kind})
+            else {
+              const key = tx.keys.values().next().value
+              if (!refs.has(key)) refs.set(key,{requests:[],responses:[]})
+              refs.get(key)[kind === '844' ? 'requests' : 'responses'].push(location)
+            }
+          }
+        } else if (kind === '997' || kind === '999') counts.acknowledgments++
+        else counts.other++
+        tx = null
+      } else if (id === 'GE') {
+        if (!gs || tx || !gs.transactions || !check(a,gs.transactions) || b !== gs.control) fail('GE count or control mismatch')
+        gs = null
+      } else if (id === 'IEA') {
+        if (!isa || gs || tx || !groups || !check(a,groups) || b !== isa) fail('IEA count or control mismatch')
+        ended = true
+      } else {
+        if (!tx) fail('Data outside transaction')
+        if (rules && (tx.kind === '844' || tx.kind === '849')) {
+          const key = rules[tx.kind](row)
+          if (key === '') tx.empty = true
+          else if (key !== null) tx.keys.add(key)
+        }
+      }
+    }
+    if (tx || gs || (wrapped && !ended)) fail('Truncated envelope')
+  })
+  const summary = {files:files.length,segments:total,...counts,matching:Boolean(rules)}
+  if (!rules) return summary
+  Object.assign(summary,{pairs:0,withoutResponse:[],withoutRequest:[],ambiguous:[],missingKey})
+  for (const pair of refs.values()) {
+    const {requests:r,responses:s} = pair
+    if (r.length > 1 || s.length > 1) summary.ambiguous.push(pair)
+    else if (!s.length) summary.withoutResponse.push(r[0])
+    else if (!r.length) summary.withoutRequest.push(s[0])
+    else summary.pairs++
+  }
+  return summary
+}
+
+
+function checklist(report){
+ const actions=['Confirm one trading partner and one complete export window.']
+ if(!report.matching)actions.push('Agree on a unique reference from each partner map before pairing transactions.')
+ if(report.missingKey?.length)actions.push('Resolve empty or conflicting keys before relying on any gap.')
+ if(report.ambiguous?.length)actions.push('Review duplicate documents, retransmissions and split replies.')
+ if(report.withoutRequest?.length)actions.push('Locate the original requests or extend the request window.')
+ if(report.withoutResponse?.length)actions.push('Check for delayed exports and missing supplier responses.')
+ if(report.acknowledgments)actions.push('Separate technical acknowledgments from business decisions.')
+ if(report.pairs)actions.push('Compare the approved amount to the agreement and posted credit.')
+ if(!report.requests&&!report.responses)actions.push('Verify the export includes 844 requests or 849 responses.')
+ actions.push('Assign a reviewer and a follow-up date. Keep the underlying files internal.')
+ return ['Ship and debit review',...actions.map((a,i)=>(i+1)+'. '+a),'','Optional online worksheet from UNFORM','https://unform-tools.13angels444.workers.dev/ship-and-debit?via=brief'].join('\n')
+}
+const byId=id=>document.getElementById(id)
+const setText=(id,val)=>byId(id).textContent=val
+let version=0,last=null
+function reset(){
+ version++
+ last=null
+ byId('counts').replaceChildren()
+ byId('note').hidden=byId('private').hidden=true
+ byId('check').disabled=false
+ setText('memo','');setText('warning','');setText('mode','02 • Ready')
+ setText('status','Choose a batch to review or try the synthetic example.')
+}
+function render(r,demo){
+ const list=[['844 requests',r.requests],['849 responses',r.responses],['Acknowledgments',r.acknowledgments],['Other documents',r.other]]
+ if(r.matching)list.push(['One-to-one pairs',r.pairs],['Missing keys',r.missingKey.length],['Without response',r.withoutResponse.length],['Without request',r.withoutRequest.length],['Ambiguous groups',r.ambiguous.length])
+ for(const [name,n] of list){
+   const row=document.createElement('span'),num=document.createElement('b')
+   num.textContent=n;row.append(num,name);byId('counts').append(row)
+ }
+ setText('mode',demo?'02 • Synthetic example':'02 • Local batch')
+ setText('status',demo?'One of the two requests has no paired 849. The acknowledgment is counted separately.':r.matching?'Review exceptions before relying on a match.':'Counts only. Set both key selectors to enable pairing.')
+ if(!demo){last=r;byId('private').hidden=false;byId('note').hidden=false;setText('memo',checklist(r))}
+}
+function download(name,blob){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
+}
+byId('check').onclick=async()=>{
+ reset()
+ const files=Array.from(byId('files').files),id=version
+ if(!files.length||files.length>32||files.reduce((sum,f)=>sum+f.size,0)>8388608){setText('warning','Choose 1 to 32 files up to 8 MiB total.');return}
+ byId('check').disabled=true
+ try{
+   const input=await Promise.all(files.map(f=>f.text()))
+   if(id!==version)return
+   const request=byId('request').value.trim(),response=byId('response').value.trim()
+   render(inspect(input,{request,response}),false)
+ }catch(e){
+   if(id===version)setText('warning',Number.isInteger(e.file)?e.message+(e.file?' • File '+e.file+' / segment '+e.segment:''):'Unable to read this batch.')
+ }finally{if(id===version)byId('check').disabled=false}
+}
+byId('example').onclick=()=>{
+ reset()
+ const sample='ST*844*0001~REF*ZZ*EXAMPLE-A~SE*3*0001~ST*844*0002~REF*ZZ*EXAMPLE-B~SE*3*0002~ST*849*0051~REF*ZZ*EXAMPLE-A~SE*3*0051~ST*997*0091~AK1*RA*1~SE*3*0091~'
+ render(inspect([sample],{request:'REF:2:ZZ',response:'REF:2:ZZ'}),true)
+}
+byId('private').onclick=()=>{if(last)download('internal-positions.json',new Blob([JSON.stringify(last,null,2)],{type:'application/json'}))}
+byId('save').onclick=()=>{if(last)download('claim-handoff.txt',new Blob([checklist(last)],{type:'text/plain'}))}
+byId('clear').onclick=()=>{for(const k of ['files','request','response'])byId(k).value='';reset()}
+for(const id of ['files','request','response'])byId(id).oninput=reset
+window.addEventListener('pagehide',()=>byId('clear').onclick())
+</script>
+</body></html>
