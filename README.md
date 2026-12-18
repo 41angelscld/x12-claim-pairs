@@ -1,5 +1,7 @@
 # X12 Claim Pairs
 
+**[Netback for electrical distributors](https://netback.13angels444.workers.dev/) · [Create an account](https://netback.13angels444.workers.dev/access.html?uf=x900000007A)** — Monitor rebate claims and deadlines for 600 USDC per 30 days. The local matcher below is free.
+
 Find ship-and-debit requests that have no corresponding response in the files you have. Run the check locally with Node.js 20+ before asking a supplier to resend an EDI batch. No dependencies, network requests or accounts.
 
 **[Check a batch in your browser](https://unform-tools.13angels444.workers.dev/edi-844-849?via=x12)** or follow the steps below for offline use. The browser uses the same parser. File contents stay in the tab. Use the CLI for disconnected environments.
