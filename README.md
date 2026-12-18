@@ -1,6 +1,6 @@
 # X12 Claim Pairs
 
-**[Netback for electrical distributors](https://netback.13angels444.workers.dev/) · [Create an account](https://netback.13angels444.workers.dev/access.html?uf=x900000007A)** — Monitor rebate claims and deadlines for 600 USDC per 30 days. The local matcher below is free.
+**[Netback — official product website](https://netback.13angels444.workers.dev/) · [Create an account](https://netback.13angels444.workers.dev/access.html?uf=x900000007A)** — Monitor rebate claims and deadlines for 600 USDC per 30 days. The local matcher below is free.
 
 Find ship-and-debit requests that have no corresponding response in the files you have. Run the check locally with Node.js 20+ before asking a supplier to resend an EDI batch. No dependencies, network requests or accounts.
 
@@ -65,4 +65,4 @@ Help a claims team choose between a local X12 check and a claim worksheet. Paste
 
 For a GitHub README, use a [plain Markdown link](https://unform-tools.13angels444.workers.dev/updates/netback.xml) to the feed instead.
 
-Built by UNFORM, the maker of Netback, a separate paid monitoring product. [Impressum](https://unform-tools.13angels444.workers.dev/impressum) · [Privacy](https://unform-tools.13angels444.workers.dev/privacy)
+Built by UNFORM, the maker of [Netback](https://netback.13angels444.workers.dev/), a separate paid monitoring product. [Impressum](https://unform-tools.13angels444.workers.dev/impressum) · [Privacy](https://unform-tools.13angels444.workers.dev/privacy)
