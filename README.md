@@ -1,2 +1,42 @@
-# x12-claim-pairs
-Offline X12 844 and 849 reconciliation for ship-and-debit claims. Check envelopes, locate missing responses and flag ambiguous references. Zero dependencies.
+# X12 Claim Pairs
+
+Find ship-and-debit requests that have no corresponding response in the files you have. Run the check locally with Node.js 20+ before asking a supplier to resend an EDI batch. No dependencies, network requests or accounts.
+
+## Try it
+
+Download this repository to a local folder. Open a terminal there and run
+
+```sh
+node claims.mjs --request REF:2:ZZ --response REF:2:ZZ demo.edi
+```
+
+The example has two 844 requests, one 849 response and a 997 acknowledgment. One key matches. The second request starts at segment 4 and has no corresponding 849 in this sample. The 997 does not close that gap. The fixture uses synthetic, intentionally minimal transaction fragments. Never transmit it as a valid business document.
+
+## Use your own partner map
+
+1. Keep each run to **one trading relationship and one review window**. Choose a business reference both parties actually exchange, unique to one claim in this scope. Check the partner's implementation guide. Control numbers from separate files are unreliable as join keys.
+2. Run `node claims.mjs requests.edi replies.edi` for counts and structural checks. Without selectors there is no matching.
+3. Set both selectors. The syntax is `SEG:element` with an optional filter on the first element. For example, `REF:2:ZZ` reads REF02 only when REF01 equals ZZ. This is a demonstration mapping. Your 844 and 849 selectors can differ. The comparison trims outside spaces and preserves case and leading zeros.
+4. Review the counts and file/segment positions in the resulting JSON, which uses one-based indexes in input order. Add `--fail` when running with both selectors in a build. Exit 0 means the check completed, 1 means invalid input and 2 means exceptions or no requests when using `--fail`.
+
+| Field | What to check |
+| --- | --- |
+| pairs | One request and one response shared a reference. Inspect the response for disposition. |
+| withoutResponse | Look for a missing batch, late reply or incomplete export. |
+| withoutRequest | Check the original request window and the key mapping. |
+| ambiguous | A key appears in multiple transactions. Review duplicates or split replies. |
+| missingKey | A document has no single usable reference. Resolve these before acting on other discrepancies. |
+
+One document may repeat the same reference. A document with several distinct matching references needs manual review. A match does not establish approval or payment. Confirm financial amounts against the agreement, response and ledger. No claim data, file names, partner codes or keys are printed. Treat even aggregate reports as internal. Keep real files outside the repository.
+
+## Limits
+
+The parser handles one ISA interchange per file with fixed-width ASCII headers and printable separators. It also accepts GS groups and bare ST transactions using `*` and `~`. It checks trailer counts, matching controls and repeated ST controls within a group or bare file. Limits are 32 files, 8 MiB total, 120,000 segments and 65,536 characters per segment. Binary blocks, multi-claim mapping, full schema validation and agreement rules are outside scope. An acknowledgment count includes 997 and 999 documents.
+
+Run `node test.mjs` to check the parser and CLI. For a structural reference, see [ISA parsing](https://docs.oracle.com/cd/E19398-01/820-1278/agebf/) and [acknowledgment types](https://docs.oracle.com/cd/E19398-01/820-1275/agdca/index.html).
+
+## When the response is present
+
+A short approval and an unposted credit require different follow-ups. For an optional next step, the [free Netback worksheet](https://unform-tools.13angels444.workers.dev/ship-and-debit?via=partner&feature=workbook) compares units, book cost, agreed cost, approval and credit locally. No files are transferred from this CLI.
+
+Built by UNFORM, the maker of Netback, a separate paid monitoring product. [Impressum](https://unform-tools.13angels444.workers.dev/impressum) · [Privacy](https://unform-tools.13angels444.workers.dev/privacy)
