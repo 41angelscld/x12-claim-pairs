@@ -65,4 +65,4 @@ Help a claims team choose between a local X12 check and a claim worksheet. Paste
 
 For a GitHub README, use a [plain Markdown link](https://unform-tools.13angels444.workers.dev/updates/netback.xml) to the feed instead.
 
-Built by UNFORM, the maker of [Netback](https://netback.13angels444.workers.dev/), a separate paid monitoring product. [Impressum](https://unform-tools.13angels444.workers.dev/impressum) · [Privacy](https://unform-tools.13angels444.workers.dev/privacy)
+Built by UNFORM, the maker of [Netback](https://netback.13angels444.workers.dev/), a separate paid monitoring product. [Privacy](https://unform-tools.13angels444.workers.dev/privacy)
